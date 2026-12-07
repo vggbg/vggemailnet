@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="bg">
+   <head>
+      <meta charset="utf-8" />
+      <title>vggemail.net</title>
+      <meta name="viewport" content="width=device-width, initial-scale=1" />
+      <link href="https://fonts.googleapis.com/css?family=Arsenal&amp;subset=latin,cyrillic-ext" rel="stylesheet" type="text/css" />
+      <!-- Стандартен favicon за стари браузъри -->
+      <link rel="icon" href="/favicon/favicon.ico" sizes="48x48">
+      <!-- Модерен SVG favicon (препоръчително за Chrome, Firefox, Edge) -->
+      <link rel="icon" type="image/svg+xml" href="/favicon/favicon.svg">
+      <!-- PNG fallback за браузъри, които не поддържат SVG -->
+      <link rel="icon" type="image/png" sizes="96x96" href="/favicon/favicon-96x96.png">
+      <!-- Икона за iOS устройства (Apple iPhone/iPad) -->
+      <link rel="apple-touch-icon" sizes="180x180" href="/favicon/apple-touch-icon.png" />
+      <!-- Манифест файл за PWA (Android/Chrome) -->
+      <link rel="manifest" href="/site.webmanifest" />
+      <!-- Iconify (нужен за X иконата на модалите, както на страницата „Контакт“) -->
+      <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+      <style>
+         body:before,
+         body:after {
+         content: "";
+         position: fixed;
+         left: 0;
+         width: 100%;
+         height: 10px;
+         -webkit-box-shadow: 0px 0px 10px #424242;
+         -moz-box-shadow: 0px 0px 10px #424242;
+         box-shadow: 0px 0px 10px rgba(66, 66, 66, 0.5);
+         z-index: 100;
+         }
+         body:before {
+         top: -10px;
+         }
+         body:after {
+         bottom: -10px;
+         }
+         body {
+         font-family: "Arsenal", sans-serif;
+         font-size: 100.01%;
+         color: #424242;
+         background-color: #ffffff;
+         display: flex;
+         flex-direction: column;
+         justify-content: flex-start;
+         align-items: center;
+         min-height: 100vh;
+         margin: 0;
+         padding-top: 80px;
+         padding-bottom: 70px;
+         position: relative;
+         }
+         .logo-container {
+         margin-bottom: 30px;
+         }
+         .login-container {
+         background-color: #fff;
+         padding: 30px;
+         border-radius: 6px;
+         box-shadow: 0 2px 12px rgba(0, 0, 0, 0.2);
+         width: 300px;
+         display: flex;
+         flex-direction: column;
+         align-items: center;
+         position: relative;
+         z-index: 1;
+         }
+         .login td {
+         padding: 8px;
+         }
+         .login input[type="text"],
+         .login input[type="password"] {
+         width: 100%;
+         padding: 5px;
+         border: 1px solid #ccc;
+         border-radius: 4px;
+         box-sizing: border-box;
+         font-size: 14px;
+         font-family: "Arsenal", sans-serif;
+         box-shadow: 0 0 5px rgba(234, 87, 55, 0.45);
+         }
+         .login input[type="text"]:focus,
+         .login input[type="password"]:focus {
+         font-family: "Arsenal", sans-serif;
+         box-shadow: 0 0 10px rgba(234, 87, 55, 0.8);
+         outline: 1px solid #ea5737;
+         }
+         .input-button {
+         padding: 8px 25px;
+         background-color: #ea5737;
+         color: #fff;
+         border: none;
+         border-radius: 6px;
+         cursor: pointer;
+         font-size: 14px;
+         width: 100%;
+         margin-top: 10px;
+         transition: background-color 0.2s ease;
+         }
+         .input-button:hover {
+         background-color: #ff5733;
+         }
+         /* ===== ДВА БУТОНА (ПОЩА / НАСТРОЙКИ) ===== */
+         .button-row {
+         display: flex;
+         gap: 8px;
+         width: 100%;
+         margin-top: 10px;
+         }
+         .button-row .input-button {
+         width: 100%;
+         min-width: 0;
+         margin-top: 0;
+         }
+         @media (max-width: 400px) {
+         .button-row {
+         flex-direction: column;
+         gap: 6px;
+         }
+         }
+         #location-input {
+         font-family: "Arsenal", sans-serif;
+         }
+         /* ===== МОДАЛИ (пренесени от страницата „Контакт“) ===== */
+         /* Ключово: тази страница няма глобален reset (* { box-sizing: border-box }),
+            затова го приложаваме само в модалите – иначе max-height: 92vh не включва
+            падинга и на ниски екрани модалът прелива. */
+         .modal,
+         .modal * {
+         box-sizing: border-box;
+         }
+         .modal-overlay {
+         display: none;
+         position: fixed;
+         inset: 0;
+         background: rgba(0,0,0,0.35);
+         backdrop-filter: blur(4px);
+         -webkit-backdrop-filter: blur(4px);
+         justify-content: center;
+         align-items: center;
+         z-index: 9999;
+         padding: 16px;
+         }
+         .modal-overlay.active { display: flex; }
+         .modal {
+         position: relative; /* нужно за абсолютно позиционирания X бутон */
+         display: flex;
+         flex-direction: column;
+         background: #fff;
+         max-width: 520px;
+         width: 100%;
+         border-radius: 28px;
+         padding: 24px 24px 28px;
+         box-shadow: 0 30px 60px rgba(0,0,0,0.2);
+         animation: modalFade 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+         max-height: 92vh;
+         overflow: hidden; /* модалът не скролва → X бутонът никога не изчезва; скролва само съдържанието отвътре */
+         }
+         @keyframes modalFade {
+         from { opacity: 0; transform: scale(0.94) translateY(8px); }
+         to { opacity: 1; transform: scale(1) translateY(0); }
+         }
+         .modal.contact-modal {
+         max-width: 750px;
+         padding: 18px 22px 20px;
+         }
+         .contact-modal h2 { margin-bottom: 10px; padding-right: 44px; }
+         .modal h2 {
+         flex-shrink: 0; /* заглавието + X остават видими винаги */
+         margin-top: 0; /* без глобален reset h2 взима UA отместване отгоре (~19px) */
+         font-size: 1.4rem;
+         font-weight: 600;
+         margin-bottom: 20px;
+         color: #1e2b37;
+         text-align: left;
+         font-family: "Arsenal", sans-serif;
+         }
+         /* ===== БУТОН X (ЗАТВАРЯНЕ) ===== */
+         .modal-close {
+         position: absolute;
+         top: 14px;
+         right: 14px;
+         width: 36px;
+         height: 36px;
+         border-radius: 50%;
+         border: none;
+         background: #fafaf9;
+         color: #78716c;
+         display: flex;
+         align-items: center;
+         justify-content: center;
+         cursor: pointer;
+         transition: background 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
+         z-index: 5;
+         padding: 0;
+         line-height: 0;
+         }
+         .modal-close iconify-icon {
+         transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+         display: block;
+         }
+         .modal-close:hover {
+         background: #fee2e2;
+         color: #dc2626;
+         box-shadow: 0 2px 10px rgba(220, 38, 38, 0.15);
+         }
+         .modal-close:hover iconify-icon {
+         transform: rotate(90deg);
+         }
+         .modal-close:active {
+         transform: scale(0.94);
+         }
+         .modal-close:focus-visible {
+         outline: 2px solid #f59e0b;
+         outline-offset: 2px;
+         }
+         /* ===== LOADING SKELETON ЗА КОНТАКТНАТА ФОРМА ===== */
+         .iframe-wrap {
+         position: relative;
+         width: 100%;
+         height: 430px;
+         flex: 0 1 auto; /* свива се, ако височината на екрана не стига */
+         min-height: 0;
+         border-radius: 12px;
+         overflow: hidden;
+         background: #fafaf9;
+         }
+         .iframe-loader {
+         position: absolute;
+         inset: 0;
+         display: flex;
+         flex-direction: column;
+         align-items: center;
+         justify-content: center;
+         gap: 14px;
+         background: #fafaf9;
+         z-index: 2;
+         transition: opacity 0.4s ease, visibility 0.4s ease;
+         color: #a8a29e;
+         font-size: 14px;
+         }
+         .iframe-loader.hidden {
+         opacity: 0;
+         visibility: hidden;
+         pointer-events: none;
+         }
+         .spinner {
+         width: 38px;
+         height: 38px;
+         border: 3px solid #fde68a;
+         border-top-color: #f59e0b;
+         border-radius: 50%;
+         animation: spin 0.8s linear infinite;
+         }
+         @keyframes spin { to { transform: rotate(360deg); } }
+         .iframe-wrap iframe {
+         width: 100%;
+         height: 100%;
+         border: none;
+         border-radius: 12px;
+         background: #fff;
+         display: block;
+         opacity: 0;
+         transition: opacity 0.5s ease 0.1s;
+         }
+         .iframe-wrap iframe.loaded { opacity: 1; }
+         /* ===== ЧАТ/КОМЕНТАРИ ЗОНА: 615px по подразбиране, свива се на ниски екрани ===== */
+         .chat-body {
+         width: 100%;
+         flex: 0 1 615px;
+         min-height: 0;
+         overflow: hidden;
+         border-radius: 12px;
+         line-height: 0;
+         background: #fff;
+         }
+         .chat-body iframe {
+         width: 100%;
+         height: 100%;
+         border: none;
+         display: block;
+         background: #fff;
+         }
+         .footer {
+         position: fixed;
+         left: 0;
+         bottom: 0;
+         width: 100%;
+         height: 40px;
+         background-color: #f8f9fa;
+         font-family: "Arsenal", sans-serif;
+         font-size: 14px;
+         color: #424242;
+         text-align: center;
+         padding-top: 10px;
+         border-top: 1px solid #dee2e6;
+         box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+         padding: 10px 0;
+         z-index: 99;
+         }
+         .footer a, .footer span.link-like {
+         color: #007bff;
+         text-decoration: none;
+         margin: 0 10px;
+         cursor: pointer;
+         }
+         .footer a:hover, .footer span.link-like:hover {
+         text-decoration: underline;
+         }
+         .email-label,
+         .password-label {
+         color: #424242;
+         }
+         .red-star {
+         color: red;
+         }
+         .statcounter {
+         display: none;
+         }
+         /* ===== УИДЖЕТ ЗА ВРЕМЕ ===== */
+         #weather-widget {
+         position: fixed;
+         background-color: #ffffff;
+         border-radius: 12px;
+         padding: 15px;
+         cursor: move;
+         resize: both;
+         overflow: hidden;
+         z-index: 100;
+         box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15),
+                     0 8px 40px rgba(0, 0, 0, 0.10);
+         transition: box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+         }
+         #weather-widget:hover {
+         box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25),
+                     0 12px 50px rgba(0, 0, 0, 0.20);
+         }
+         #weather-widget #weather-content {
+         text-align: center;
+         position: relative;
+         }
+         #weather-widget #close-widget {
+         position: absolute;
+         top: 5px;
+         right: 5px;
+         border: none;
+         background-color: transparent;
+         cursor: pointer;
+         font-size: 18px;
+         }
+         #weather-widget #weather-animation {
+         font-size: 50px;
+         width: 150px;
+         height: auto;
+         margin: 10px auto;
+         }
+         #weather-widget h3 {
+         margin: 5px 0;
+         font-size: 18px;
+         color: #333;
+         }
+         #weather-widget p {
+         margin: 5px 0;
+         font-size: 14px;
+         color: #555;
+         }
+         /* ===== ЗАГЛАВИЕ (ТЕКСТ ВМЕСТО КАРТИНКА) ===== */
+         .logo-container {
+         margin-bottom: 30px;
+         text-align: center;
+         position: relative;
+         z-index: 1;
+         }
+         .logo-container h1 {
+         margin: 10px 0 0;
+         font-family: "Arsenal", sans-serif;
+         font-size: clamp(32px, 6vw, 48px);
+         font-weight: bold;
+         color: #ea5737;
+         text-shadow: 0 0 24px rgba(234, 87, 55, 0.35);
+         letter-spacing: 1px;
+         }
+         @media (max-width: 768px) {
+         body {
+         padding-top: 40px;
+         padding-bottom: 80px;
+         }
+         .login-container {
+         padding: 20px;
+         width: 280px;
+         }
+         .login input[type="text"],
+         .login input[type="password"] {
+         font-size: 16px;
+         padding: 10px;
+         }
+         .input-button {
+         padding: 12px 20px;
+         font-size: 13px;
+         min-height: 44px;
+         }
+         #weather-widget {
+         width: 260px !important;
+         max-width: 90vw !important;
+         padding: 12px !important;
+         }
+         #weather-widget h3 {
+         font-size: 16px !important;
+         }
+         #weather-widget #weather-animation {
+         font-size: 40px !important;
+         width: auto !important;
+         }
+         #weather-widget p {
+         font-size: 13px !important;
+         }
+         #weather-widget #close-widget {
+         font-size: 20px !important;
+         padding: 4px !important;
+         min-width: 36px !important;
+         min-height: 36px !important;
+         }
+         .footer {
+         font-size: 12px;
+         height: auto;
+         padding: 8px 5px;
+         }
+         .footer a, .footer span.link-like {
+         margin: 0 5px;
+         }
+         .modal.contact-modal {
+         max-width: 95%;
+         margin: 10px;
+         }
+         .iframe-wrap {
+         height: 500px;
+         }
+         .modal h2 {
+         font-size: 1.2rem;
+         }
+         .modal-close {
+         top: 10px;
+         right: 10px;
+         width: 32px;
+         height: 32px;
+         }
+         }
+         @media (max-width: 400px) {
+         .login-container {
+         padding: 15px;
+         width: 240px;
+         }
+         #weather-widget {
+         width: 220px !important;
+         padding: 10px !important;
+         }
+         #weather-widget h3 {
+         font-size: 14px !important;
+         }
+         #weather-widget #weather-animation {
+         font-size: 35px !important;
+         }
+         .iframe-wrap {
+         height: 420px;
+         }
+         }
+      </style>
+   </head>
+   <body>
+      <!-- ===== МОДАЛ ЗА КОНТАКТНА ФОРМА ===== -->
+      <div class="modal-overlay" id="contactModal">
+         <div class="modal contact-modal">
+            <button class="modal-close" onclick="closeContactModal()" aria-label="Затвори" title="Затвори">
+               <iconify-icon icon="lucide:x" width="18" height="18"></iconify-icon>
+            </button>
+            <h2>Формуляр за Контакт</h2>
+            <!-- Собствената форма (Vercel). Началната височина е 430px; при зареждане формата сама
+                 изпраща точната си височина (cfw:resize) и iframe зоната се преоразмерява –
+                 без излишно празно място отдолу. -->
+            <div class="iframe-wrap">
+               <div class="iframe-loader" id="contactLoader">
+                  <div class="spinner"></div>
+                  <span>Зареждане на формуляра…</span>
+               </div>
+               <iframe id="contactIframe" src="about:blank" title="Формуляр за контакт"></iframe>
+            </div>
+         </div>
+      </div>
+
+      <!-- ===== МОДАЛ ЗА КОМЕНТАРИ (ЧАТ) ===== -->
+      <div class="modal-overlay" id="chatModal">
+         <div class="modal contact-modal">
+            <button class="modal-close" onclick="closeChatModal()" aria-label="Затвори" title="Затвори">
+               <iconify-icon icon="lucide:x" width="18" height="18"></iconify-icon>
+            </button>
+            <h2 style="margin-bottom: 0px; padding-right: 44px;">чат</h2>
+            <div class="chat-body">
+               <iframe id="chatIframe" src="about:blank" title="чат" allow="clipboard-write"></iframe>
+            </div>
+         </div>
+      </div>
+
+      <!-- ЗАГЛАВИЕ - ТЕКСТ ВМЕСТО КАРТИНКА -->
+      <div class="logo-container">
+         <h1>Електронна поща</h1>
+      </div>
+
+      <!-- ===== ЛОГИН ФОРМА (MAILU SSO) ===== -->
+      <div class="login-container">
+         <!-- Mailu SSO вход: POST към /sso/login?url=... с полета email + pw (скрит pwned).
+              Два бутона: „поща“ -> уебмейл (INBOX); „настройки“ -> /admin/.
+              Enter в полетата логва в пощата (първият бутон). -->
+         <form action="https://mail.vggemail.net/sso/login?url=/webmail/" method="post">
+            <input name="pwned" type="hidden" value="-1" />
+            <table class="login" border="0" cellspacing="0" cellpadding="0">
+               <tbody style="text-align: left;">
+                  <tr>
+                     <td class="login_lines"><span class="email-label">имейл:</span><span class="red-star">*</span></td>
+                     <td class="login_lines"><input id="user" name="email" size="24" type="text" tabindex="1" autocomplete="username" required /></td>
+                  </tr>
+                  <tr class="row2">
+                     <td class="login_lines"><span class="password-label">парола:</span><span class="red-star">*</span></td>
+                     <td class="login_lines"><input id="pass" name="pw" size="24" type="password" tabindex="2" autocomplete="current-password" required /></td>
+                  </tr>
+                  <tr>
+                     <td style="text-align: center;" colspan="2">
+                        <div class="button-row">
+                           <input id="login" class="input-button" type="submit" name="submitAdmin" value="поща" formaction="https://mail.vggemail.net/sso/login?url=/webmail/" tabindex="3" title="Вход в уебмейла" />
+                           <input id="settings" class="input-button" type="submit" name="submitAdmin" value="настройки" formaction="https://mail.vggemail.net/sso/login?url=/admin/" tabindex="4" title="Вход в настройките / админ панела" />
+                        </div>
+                     </td>
+                  </tr>
+               </tbody>
+            </table>
+         </form>
+      </div>
+
+      <script type="text/javascript">
+         const workerUrl = "https://weather.vggbg.workers.dev/";
+         const defaultCity = "София, България";
+
+         const widget = document.createElement("div");
+         widget.id = "weather-widget";
+
+         const isMobile = window.innerWidth <= 768;
+         const widgetWidth = isMobile ? 260 : 150;
+
+         widget.style.width = widgetWidth + "px";
+         widget.style.backgroundColor = "#ffffff";
+         widget.style.borderRadius = "12px";
+         widget.style.padding = isMobile ? "12px" : "15px";
+         widget.style.cursor = "move";
+         widget.style.resize = "both";
+         widget.style.overflow = "hidden";
+         widget.style.position = "fixed";
+         widget.style.zIndex = "100";
+         widget.style.maxWidth = "90vw";
+         widget.style.maxHeight = "80vh";
+         widget.style.overflowY = "auto";
+         widget.style.boxShadow = "0 4px 20px rgba(0, 0, 0, 0.15), 0 8px 40px rgba(0, 0, 0, 0.10)";
+         widget.style.transition = "box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1)";
+
+         // Задаваме първоначалната позиция на уиджета - под логин формата
+         setTimeout(() => {
+             // Уиджетът се позиционира под логин формата (ако я има), иначе под заглавието
+             const anchor = document.querySelector('.login-container') || document.querySelector('.logo-container');
+             if (anchor) {
+                 const rect = anchor.getBoundingClientRect();
+                 widget.style.top = (rect.bottom + 30) + "px";
+                 widget.style.left = "50%";
+                 widget.style.transform = "translateX(-50%)";
+             } else {
+                 widget.style.top = "50%";
+                 widget.style.left = "50%";
+                 widget.style.transform = "translate(-50%, -50%)";
+             }
+         }, 50);
+
+         document.body.appendChild(widget);
+
+         widget.innerHTML = `
+             <div id="weather-content" style="text-align: center; position: relative;">
+                 <button id="close-widget" style="position: absolute; top: 5px; right: 5px; border: none; background-color: transparent; cursor: pointer; font-size: 18px;">&#10005;</button>
+                 <h3 id="city" style="margin: 5px 0; color: #333;">Зареждане...</h3>
+                 <p id="temperature" style="margin: 5px 0; color: #555;"></p>
+                 <div id="weather-animation" style="font-size: 50px; width: 150px; height: auto; margin: 10px auto;"></div>
+                 <p id="feels-like" style="margin: 5px 0; color: #555;"></p>
+                 <input id="location-input" type="text" placeholder="Въведи град" style="width: 90%; padding: 8px; margin-top: 10px; border: 1px solid #ccc; border-radius: 5px; font-family: 'Arsenal', sans-serif;">
+                 <button id="check-weather" style="margin-top: 10px; padding: 10px; border: none; border-radius: 5px; background-color: #ea5737; color: white; cursor: pointer; font-family: 'Arsenal', sans-serif; width: 100%;">Провери времето</button>
+             </div>
+         `;
+
+         // Hover ефект само върху сянката на уиджета
+         widget.addEventListener("mouseenter", () => {
+             widget.style.boxShadow = "0 8px 30px rgba(0, 0, 0, 0.25), 0 12px 50px rgba(0, 0, 0, 0.20)";
+         });
+
+         widget.addEventListener("mouseleave", () => {
+             widget.style.boxShadow = "0 4px 20px rgba(0, 0, 0, 0.15), 0 8px 40px rgba(0, 0, 0, 0.10)";
+         });
+
+         document.getElementById("close-widget").addEventListener("click", () => widget.remove());
+
+         document.addEventListener("keydown", (e) => {
+             if (e.key === "Escape" && document.getElementById("weather-widget")) {
+                 widget.remove();
+             }
+         });
+
+         const animationMapping = {
+             "01d": "☀️",
+             "01n": "🌙",
+             "02d": "⛅",
+             "02n": "🌤",
+             "03d": "☁️",
+             "03n": "☁️",
+             "09d": "💧",
+             "09n": "💧",
+             "10d": "🌦️",
+             "10n": "🌦️",
+             "11d": "⚡",
+             "11n": "⚡",
+             "13d": "❄️",
+             "13n": "❄️",
+             "50d": "🌫️",
+             "50n": "🌫️",
+         };
+
+         async function getWeather(city) {
+             try {
+                 const response = await fetch(`${workerUrl}?city=${encodeURIComponent(city)}`);
+                 if (!response.ok) throw new Error("Неуспешно зареждане");
+                 const data = await response.json();
+
+                 document.getElementById("city").innerText = data.name;
+                 document.getElementById("temperature").innerHTML = `В момента е: <strong>${data.main.temp}°C</strong>`;
+
+                 const weatherAnimation = animationMapping[data.weather[0].icon] || "⛅";
+                 const animationDiv = document.getElementById("weather-animation");
+                 animationDiv.innerHTML = weatherAnimation;
+
+                 document.getElementById("feels-like").innerHTML = `Чувство: <strong>${data.main.feels_like}°C</strong>`;
+             } catch (error) {
+                 document.getElementById("city").innerText = "Грешка при зареждане!";
+                 console.error(error);
+             }
+         }
+
+         function getLocation() {
+             if (navigator.geolocation) {
+                 navigator.geolocation.getCurrentPosition(
+                     (position) => {
+                         const lat = position.coords.latitude;
+                         const lon = position.coords.longitude;
+                         fetch(`${workerUrl}?lat=${lat}&lon=${lon}`)
+                             .then((response) => response.json())
+                             .then((data) => {
+                                 document.getElementById("city").innerText = data.name;
+                                 document.getElementById("temperature").innerHTML = `В момента е: <strong>${data.main.temp}°C</strong>`;
+
+                                 const weatherAnimation = animationMapping[data.weather[0].icon] || "⛅";
+                                 const animationDiv = document.getElementById("weather-animation");
+                                 animationDiv.innerHTML = weatherAnimation;
+
+                                 document.getElementById("feels-like").innerHTML = `Чувство: <strong>${data.main.feels_like}°C</strong>`;
+                             })
+                             .catch(() => getWeather(defaultCity));
+                     },
+                     () => getWeather(defaultCity)
+                 );
+             } else {
+                 getWeather(defaultCity);
+             }
+         }
+
+         let isDragging = false;
+         let dragOffsetX = 0;
+         let dragOffsetY = 0;
+
+         widget.addEventListener("mousedown", (e) => {
+             if (e.target.closest("button") || e.target.tagName === "INPUT") return;
+             isDragging = true;
+             const rect = widget.getBoundingClientRect();
+             dragOffsetX = e.clientX - rect.left;
+             dragOffsetY = e.clientY - rect.top;
+             widget.style.cursor = "grabbing";
+             e.preventDefault();
+         });
+
+         document.addEventListener("mousemove", (e) => {
+             if (!isDragging) return;
+             widget.style.left = (e.clientX - dragOffsetX) + "px";
+             widget.style.top = (e.clientY - dragOffsetY) + "px";
+             widget.style.transform = "none";
+         });
+
+         document.addEventListener("mouseup", () => {
+             if (isDragging) {
+                 isDragging = false;
+                 widget.style.cursor = "move";
+             }
+         });
+
+         let touchOffsetX = 0, touchOffsetY = 0;
+         let isTouchDragging = false;
+
+         widget.addEventListener("touchstart", (e) => {
+             if (e.target.closest("button") || e.target.tagName === "INPUT") return;
+             const touch = e.touches[0];
+             if (!touch) return;
+             const rect = widget.getBoundingClientRect();
+             touchOffsetX = touch.clientX - rect.left;
+             touchOffsetY = touch.clientY - rect.top;
+             isTouchDragging = true;
+             widget.style.transform = "none";
+         }, { passive: true });
+
+         document.addEventListener("touchmove", (e) => {
+             if (!isTouchDragging) return;
+             const touch = e.touches[0];
+             if (!touch) return;
+             widget.style.left = (touch.clientX - touchOffsetX) + "px";
+             widget.style.top = (touch.clientY - touchOffsetY) + "px";
+             e.preventDefault();
+         }, { passive: false });
+
+         document.addEventListener("touchend", () => {
+             if (isTouchDragging) {
+                 isTouchDragging = false;
+                 touchOffsetX = 0;
+                 touchOffsetY = 0;
+             }
+         }, { passive: true });
+
+         widget.ondragstart = () => false;
+
+         document.getElementById("check-weather").addEventListener("click", () => {
+             const city = document.getElementById("location-input").value.trim();
+             if (city) {
+                 getWeather(city);
+             } else {
+                 alert("Моля, въведете валидно местоположение!");
+             }
+         });
+
+         document.getElementById("location-input").addEventListener("keydown", (e) => {
+             if (e.key === "Enter") {
+                 document.getElementById("check-weather").click();
+             }
+         });
+
+         const locationInput = document.getElementById("location-input");
+         locationInput.addEventListener("focus", () => {
+             locationInput.style.boxShadow = "0 0 10px rgba(234, 87, 55, 0.8)";
+         });
+         locationInput.addEventListener("blur", () => {
+             locationInput.style.boxShadow = "0 0 5px rgba(53, 174, 255, 0.5)";
+         });
+
+         getLocation();
+         setInterval(() => getWeather(defaultCity), 15 * 60 * 1000);
+      </script>
+
+      <!-- ===== ФУНКЦИИ ЗА КОНТАКТНАТА ФОРМА И ЧАТ МОДАЛА ===== -->
+      <script type="text/javascript">
+         // Контактна форма (собствената форма, хоствана на Vercel)
+         function openContactModal() {
+             const modal = document.getElementById('contactModal');
+             const iframe = document.getElementById('contactIframe');
+             const loader = document.getElementById('contactLoader');
+
+             // Скелетът се показва всеки път, докато формата се зареди наново
+             loader.classList.remove('hidden');
+             iframe.classList.remove('loaded');
+
+             iframe.src = 'https://kf-gilt.vercel.app/';
+             modal.classList.add('active');
+             document.body.style.overflow = 'hidden';
+         }
+
+         document.getElementById('contactIframe').addEventListener('load', function() {
+             if (this.src === 'about:blank') return;
+             const loader = document.getElementById('contactLoader');
+             loader.classList.add('hidden');
+             this.classList.add('loaded');
+         });
+
+         function closeContactModal() {
+             const modal = document.getElementById('contactModal');
+             modal.classList.remove('active');
+             document.body.style.overflow = '';
+             const iframe = document.getElementById('contactIframe');
+             iframe.src = 'about:blank';
+             // Връщаме началната височина, за да не остане празно място при следващо отваряне
+             const wrap = document.querySelector('#contactModal .iframe-wrap');
+             if (wrap) wrap.style.height = '';
+         }
+
+         // Формата съобщава затваряне и точната си височина (без излишен скрол и празно място отдолу)
+         window.addEventListener('message', function(e) {
+             if (!e.data || typeof e.data.type !== 'string') return;
+             if (e.data.type === 'cfw:close') closeContactModal();
+             if (e.data.type === 'cfw:resize' && e.data.height) {
+                 const wrap = document.querySelector('#contactModal .iframe-wrap');
+                 if (wrap) wrap.style.height = (e.data.height + 20) + 'px';
+             }
+         });
+
+         // Чат модал
+         function openChatModal() {
+             const modal = document.getElementById('chatModal');
+             const iframe = document.getElementById('chatIframe');
+             iframe.src = 'https://vggemail.net/chat/?room=comments';
+             modal.classList.add('active');
+             document.body.style.overflow = 'hidden';
+         }
+
+         function closeChatModal() {
+             const modal = document.getElementById('chatModal');
+             modal.classList.remove('active');
+             document.body.style.overflow = '';
+             document.getElementById('chatIframe').src = 'about:blank';
+         }
+
+         // Затваряне при клик върху overlay
+         document.addEventListener('DOMContentLoaded', function() {
+             const contactModal = document.getElementById('contactModal');
+             const chatModal = document.getElementById('chatModal');
+
+             if (contactModal) {
+                 contactModal.addEventListener('click', function(e) {
+                     if (e.target === this) closeContactModal();
+                 });
+             }
+             if (chatModal) {
+                 chatModal.addEventListener('click', function(e) {
+                     if (e.target === this) closeChatModal();
+                 });
+             }
+         });
+
+         // Затваряне с ESC
+         document.addEventListener('keydown', function(e) {
+             if (e.key === 'Escape') {
+                 closeContactModal();
+                 closeChatModal();
+             }
+         });
+      </script>
+
+      <div class="footer">
+         <a href="#" onclick="openContactModal(); return false;" style="color: #424242;">контактна форма</a>
+         | <span class="link-like" onclick="openChatModal();" style="color: #424242;">чат</span> |
+         <a href="https://t.me/+7_XRl0bzOYFlMWVk" style="color: #424242;" target="_blank">telegram</a> <br />
+         vggemail.net ✔️
+         <script>
+            const today = new Date();
+            const options = { weekday: "long", year: "numeric", month: "long", day: "numeric" };
+            document.write(today.toLocaleDateString("bg-BG", options));
+         </script>
+      </div>
+
+      <script defer src="https://static.cloudflareinsights.com/beacon.min.js/vcd15cbe7772f49c399c6a5babf22c1241717689176015" integrity="sha512-ZpsOmlRQV6y907TI0dKBHq9Md29nnaEIPlkf84rnaERnq6zvWvPUqr2ft8M1aS28oN72PdrCzSjY4U6VaAw1EQ==" data-cf-beacon='{"rayId":"965aa54f483cd101","version":"2025.7.0","r":1,"token":"27c14415f8664bc399250fac7f8899ea","serverTiming":{"name":{"cfExtPri":true,"cfEdge":true,"cfOrigin":true,"cfL4":true,"cfSpeedBrain":true,"cfCacheStatus":true}}}' crossorigin="anonymous"></script>
+
+      <call-us-selector phonesystem-url="https://1246.3cx.cloud" party="LiveChat826231"></call-us-selector>
+      <script defer src="https://downloads-global.3cx.com/downloads/livechatandtalk/v1/callus.js" id="tcx-callus-js" charset="utf-8"></script>
+</body>
+</html>
