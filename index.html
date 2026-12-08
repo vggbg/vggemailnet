@@ -119,6 +119,31 @@
          gap: 6px;
          }
          }
+         /* ===== ПЛАВАЩ БУТОН ЗА ВРЕМЕТО (долу вляво) ===== */
+         #weatherToggleBtn {
+         position: fixed;
+         bottom: 55px;
+         left: 15px;
+         z-index: 1001;
+         background: rgba(255,255,255,0.8);
+         border: 1px solid #ccc;
+         border-radius: 50%;
+         width: 44px;
+         height: 44px;
+         cursor: pointer;
+         font-size: 20px;
+         line-height: 1;
+         box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+         transition: transform 0.2s, background 0.2s;
+         }
+         #weatherToggleBtn:hover {
+         transform: scale(1.1);
+         background: #fff;
+         }
+         #weatherToggleBtn.active {
+         background: linear-gradient(135deg, rgba(234,87,55,0.25), rgba(255,87,51,0.25));
+         border-color: #ea5737;
+         }
          #location-input {
          font-family: "Arsenal", sans-serif;
          }
@@ -468,6 +493,9 @@
       </style>
    </head>
    <body>
+      <!-- ===== ПЛАВАЩ БУТОН ЗА ВРЕМЕТО (уиджетът се зарежда чак при клик) ===== -->
+      <button id="weatherToggleBtn" title="Покажи времето">☀️</button>
+
       <!-- ===== МОДАЛ ЗА КОНТАКТНА ФОРМА ===== -->
       <div class="modal-overlay" id="contactModal">
          <div class="modal contact-modal">
@@ -540,71 +568,207 @@
          const workerUrl = "https://weather.vggbg.workers.dev/";
          const defaultCity = "София, България";
 
-         const widget = document.createElement("div");
-         widget.id = "weather-widget";
+         const weatherBtn = document.getElementById("weatherToggleBtn");
 
-         const isMobile = window.innerWidth <= 768;
-         const widgetWidth = isMobile ? 260 : 150;
+         let widget = null;           // панелът се създава чак при първо отваряне
+         let weatherStarted = false;  // дали първото зареждане вече е станало
+         let weatherTimer = null;     // периодично обновяване
 
-         widget.style.width = widgetWidth + "px";
-         widget.style.backgroundColor = "#ffffff";
-         widget.style.borderRadius = "12px";
-         widget.style.padding = isMobile ? "12px" : "15px";
-         widget.style.cursor = "move";
-         widget.style.resize = "both";
-         widget.style.overflow = "hidden";
-         widget.style.position = "fixed";
-         widget.style.zIndex = "100";
-         widget.style.maxWidth = "90vw";
-         widget.style.maxHeight = "80vh";
-         widget.style.overflowY = "auto";
-         widget.style.boxShadow = "0 4px 20px rgba(0, 0, 0, 0.15), 0 8px 40px rgba(0, 0, 0, 0.10)";
-         widget.style.transition = "box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1)";
+         let isDragging = false;
+         let dragOffsetX = 0;
+         let dragOffsetY = 0;
+         let touchOffsetX = 0, touchOffsetY = 0;
+         let isTouchDragging = false;
+         let widgetUserMoved = false; // дали потребител вече е местил панела ръчно
 
-         // Задаваме първоначалната позиция на уиджета - под логин формата
-         setTimeout(() => {
-             // Уиджетът се позиционира под логин формата (ако я има), иначе под заглавието
-             const anchor = document.querySelector('.login-container') || document.querySelector('.logo-container');
-             if (anchor) {
-                 const rect = anchor.getBoundingClientRect();
-                 widget.style.top = (rect.bottom + 30) + "px";
-                 widget.style.left = "50%";
-                 widget.style.transform = "translateX(-50%)";
-             } else {
-                 widget.style.top = "50%";
-                 widget.style.left = "50%";
-                 widget.style.transform = "translate(-50%, -50%)";
-             }
-         }, 50);
+         function isWeatherVisible() {
+             return widget && widget.style.display !== "none";
+         }
 
-         document.body.appendChild(widget);
+         function positionWidget() {
+             // Панелът се отваря точно над самия бутон за времето (долу вляво)
+             const btnRect = weatherBtn.getBoundingClientRect();
+             const gap = 8; // разстояние между панела и бутона
 
-         widget.innerHTML = `
-             <div id="weather-content" style="text-align: center; position: relative;">
-                 <button id="close-widget" style="position: absolute; top: 5px; right: 5px; border: none; background-color: transparent; cursor: pointer; font-size: 18px;">&#10005;</button>
-                 <h3 id="city" style="margin: 5px 0; color: #333;">Зареждане...</h3>
-                 <p id="temperature" style="margin: 5px 0; color: #555;"></p>
-                 <div id="weather-animation" style="font-size: 50px; width: 150px; height: auto; margin: 10px auto;"></div>
-                 <p id="feels-like" style="margin: 5px 0; color: #555;"></p>
-                 <input id="location-input" type="text" placeholder="Въведи град" style="width: 90%; padding: 8px; margin-top: 10px; border: 1px solid #ccc; border-radius: 5px; font-family: 'Arsenal', sans-serif;">
-                 <button id="check-weather" style="margin-top: 10px; padding: 10px; border: none; border-radius: 5px; background-color: #ea5737; color: white; cursor: pointer; font-family: 'Arsenal', sans-serif; width: 100%;">Провери времето</button>
-             </div>
-         `;
+             widget.style.left = Math.round(btnRect.left) + "px";
+             widget.style.top = "auto";
+             widget.style.bottom = Math.round(window.innerHeight - btnRect.top + gap) + "px";
+             widget.style.transform = "none";
 
-         // Hover ефект само върху сянката на уиджета
-         widget.addEventListener("mouseenter", () => {
-             widget.style.boxShadow = "0 8px 30px rgba(0, 0, 0, 0.25), 0 12px 50px rgba(0, 0, 0, 0.20)";
-         });
+             // Да не излиза от горния край на екрана на по-малки монитори
+             widget.style.maxHeight = Math.max(200, Math.round(btnRect.top - gap * 2)) + "px";
+         }
 
-         widget.addEventListener("mouseleave", () => {
+         function createWeatherWidget() {
+             const isMobile = window.innerWidth <= 768;
+             const widgetWidth = isMobile ? 260 : 150;
+
+             widget = document.createElement("div");
+             widget.id = "weather-widget";
+
+             widget.style.width = widgetWidth + "px";
+             widget.style.backgroundColor = "#ffffff";
+             widget.style.borderRadius = "12px";
+             widget.style.padding = isMobile ? "12px" : "15px";
+             widget.style.cursor = "move";
+             widget.style.resize = "both";
+             widget.style.overflow = "hidden";
+             widget.style.position = "fixed";
+             widget.style.zIndex = "100";
+             widget.style.maxWidth = "90vw";
+             widget.style.overflowY = "auto";
              widget.style.boxShadow = "0 4px 20px rgba(0, 0, 0, 0.15), 0 8px 40px rgba(0, 0, 0, 0.10)";
+             widget.style.transition = "box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1)";
+
+             // Hover ефект само върху сянката на уиджета
+             widget.addEventListener("mouseenter", () => {
+                 widget.style.boxShadow = "0 8px 30px rgba(0, 0, 0, 0.25), 0 12px 50px rgba(0, 0, 0, 0.20)";
+             });
+
+             widget.addEventListener("mouseleave", () => {
+                 widget.style.boxShadow = "0 4px 20px rgba(0, 0, 0, 0.15), 0 8px 40px rgba(0, 0, 0, 0.10)";
+             });
+
+             widget.innerHTML = `
+                 <div id="weather-content" style="text-align: center; position: relative;">
+                     <button id="close-widget" style="position: absolute; top: 5px; right: 5px; border: none; background-color: transparent; cursor: pointer; font-size: 18px;">&#10005;</button>
+                     <h3 id="city" style="margin: 5px 0; color: #333;">Зареждане...</h3>
+                     <p id="temperature" style="margin: 5px 0; color: #555;"></p>
+                     <div id="weather-animation" style="font-size: 50px; width: 150px; height: auto; margin: 10px auto;"></div>
+                     <p id="feels-like" style="margin: 5px 0; color: #555;"></p>
+                     <input id="location-input" type="text" placeholder="Въведи град" style="width: 90%; padding: 8px; margin-top: 10px; border: 1px solid #ccc; border-radius: 5px; font-family: 'Arsenal', sans-serif;">
+                     <button id="check-weather" style="margin-top: 10px; padding: 10px; border: none; border-radius: 5px; background-color: #ea5737; color: white; cursor: pointer; font-family: 'Arsenal', sans-serif; width: 100%;">Провери времето</button>
+                 </div>
+             `;
+
+             document.body.appendChild(widget);
+
+             // Първоначално позициониране – над бутона за времето
+             positionWidget();
+
+             // ✕ скрива панела (не го изтрива – после се отваря отново с ☀️)
+             widget.querySelector("#close-widget").addEventListener("click", hideWeather);
+
+             widget.querySelector("#check-weather").addEventListener("click", () => {
+                 const city = widget.querySelector("#location-input").value.trim();
+                 if (city) {
+                     getWeather(city);
+                 } else {
+                     alert("Моля, въведете валидно местоположение!");
+                 }
+             });
+
+             widget.querySelector("#location-input").addEventListener("keydown", (e) => {
+                 if (e.key === "Enter") {
+                     widget.querySelector("#check-weather").click();
+                 }
+             });
+
+             const locationInput = widget.querySelector("#location-input");
+             locationInput.addEventListener("focus", () => {
+                 locationInput.style.boxShadow = "0 0 10px rgba(234, 87, 55, 0.8)";
+             });
+             locationInput.addEventListener("blur", () => {
+                 locationInput.style.boxShadow = "0 0 5px rgba(234, 87, 55, 0.45)";
+             });
+
+             // ===== Влачене с мишка =====
+             widget.addEventListener("mousedown", (e) => {
+                 if (e.target.closest("button") || e.target.tagName === "INPUT") return;
+                 isDragging = true;
+                 widgetUserMoved = true;
+                 const rect = widget.getBoundingClientRect();
+                 dragOffsetX = e.clientX - rect.left;
+                 dragOffsetY = e.clientY - rect.top;
+                 widget.style.cursor = "grabbing";
+                 widget.style.transform = "none";
+                 widget.style.bottom = "auto"; // махаме котвата, за да не се разтегли панелът при местене
+                 e.preventDefault();
+             });
+
+             document.addEventListener("mousemove", (e) => {
+                 if (!isDragging) return;
+                 widget.style.left = (e.clientX - dragOffsetX) + "px";
+                 widget.style.top = (e.clientY - dragOffsetY) + "px";
+             });
+
+             document.addEventListener("mouseup", () => {
+                 if (isDragging) {
+                     isDragging = false;
+                     widget.style.cursor = "move";
+                 }
+             });
+
+             // ===== Влачене на докосване =====
+             widget.addEventListener("touchstart", (e) => {
+                 if (e.target.closest("button") || e.target.tagName === "INPUT") return;
+                 const touch = e.touches[0];
+                 if (!touch) return;
+                 const rect = widget.getBoundingClientRect();
+                 touchOffsetX = touch.clientX - rect.left;
+                 touchOffsetY = touch.clientY - rect.top;
+                 isTouchDragging = true;
+                 widgetUserMoved = true;
+                 widget.style.transform = "none";
+                 widget.style.bottom = "auto";
+             }, { passive: true });
+
+             document.addEventListener("touchmove", (e) => {
+                 if (!isTouchDragging) return;
+                 const touch = e.touches[0];
+                 if (!touch) return;
+                 widget.style.left = (touch.clientX - touchOffsetX) + "px";
+                 widget.style.top = (touch.clientY - touchOffsetY) + "px";
+                 e.preventDefault();
+             }, { passive: false });
+
+             document.addEventListener("touchend", () => {
+                 if (isTouchDragging) {
+                     isTouchDragging = false;
+                     touchOffsetX = 0;
+                     touchOffsetY = 0;
+                 }
+             }, { passive: true });
+
+             widget.ondragstart = () => false;
+         }
+
+         function showWeather() {
+             if (!widget) createWeatherWidget();
+             widget.style.display = "block";
+             if (!widgetUserMoved) positionWidget(); // отваря се над бутона, ако не е местен ръчно
+             weatherBtn.classList.add("active");
+             weatherBtn.title = "Скрий времето";
+
+             // Първо зареждане – чак сега пита за локация и пуска обновяването
+             if (!weatherStarted) {
+                 weatherStarted = true;
+                 getLocation();
+                 weatherTimer = setInterval(() => {
+                     if (isWeatherVisible()) getWeather(defaultCity);
+                 }, 15 * 60 * 1000);
+             }
+         }
+
+         function hideWeather() {
+             if (widget) widget.style.display = "none";
+             weatherBtn.classList.remove("active");
+             weatherBtn.title = "Покажи времето";
+         }
+
+         // ☀️ бутонът: отваря / затваря панела
+         weatherBtn.addEventListener("click", () => {
+             if (isWeatherVisible()) {
+                 hideWeather();
+             } else {
+                 showWeather();
+             }
          });
 
-         document.getElementById("close-widget").addEventListener("click", () => widget.remove());
-
+         // ESC скрива панела
          document.addEventListener("keydown", (e) => {
-             if (e.key === "Escape" && document.getElementById("weather-widget")) {
-                 widget.remove();
+             if (e.key === "Escape" && isWeatherVisible()) {
+                 hideWeather();
              }
          });
 
@@ -612,7 +776,7 @@
              "01d": "☀️",
              "01n": "🌙",
              "02d": "⛅",
-             "02n": "🌤",
+             "02n": "🌤️",
              "03d": "☁️",
              "03n": "☁️",
              "09d": "💧",
@@ -674,92 +838,7 @@
              }
          }
 
-         let isDragging = false;
-         let dragOffsetX = 0;
-         let dragOffsetY = 0;
-
-         widget.addEventListener("mousedown", (e) => {
-             if (e.target.closest("button") || e.target.tagName === "INPUT") return;
-             isDragging = true;
-             const rect = widget.getBoundingClientRect();
-             dragOffsetX = e.clientX - rect.left;
-             dragOffsetY = e.clientY - rect.top;
-             widget.style.cursor = "grabbing";
-             e.preventDefault();
-         });
-
-         document.addEventListener("mousemove", (e) => {
-             if (!isDragging) return;
-             widget.style.left = (e.clientX - dragOffsetX) + "px";
-             widget.style.top = (e.clientY - dragOffsetY) + "px";
-             widget.style.transform = "none";
-         });
-
-         document.addEventListener("mouseup", () => {
-             if (isDragging) {
-                 isDragging = false;
-                 widget.style.cursor = "move";
-             }
-         });
-
-         let touchOffsetX = 0, touchOffsetY = 0;
-         let isTouchDragging = false;
-
-         widget.addEventListener("touchstart", (e) => {
-             if (e.target.closest("button") || e.target.tagName === "INPUT") return;
-             const touch = e.touches[0];
-             if (!touch) return;
-             const rect = widget.getBoundingClientRect();
-             touchOffsetX = touch.clientX - rect.left;
-             touchOffsetY = touch.clientY - rect.top;
-             isTouchDragging = true;
-             widget.style.transform = "none";
-         }, { passive: true });
-
-         document.addEventListener("touchmove", (e) => {
-             if (!isTouchDragging) return;
-             const touch = e.touches[0];
-             if (!touch) return;
-             widget.style.left = (touch.clientX - touchOffsetX) + "px";
-             widget.style.top = (touch.clientY - touchOffsetY) + "px";
-             e.preventDefault();
-         }, { passive: false });
-
-         document.addEventListener("touchend", () => {
-             if (isTouchDragging) {
-                 isTouchDragging = false;
-                 touchOffsetX = 0;
-                 touchOffsetY = 0;
-             }
-         }, { passive: true });
-
-         widget.ondragstart = () => false;
-
-         document.getElementById("check-weather").addEventListener("click", () => {
-             const city = document.getElementById("location-input").value.trim();
-             if (city) {
-                 getWeather(city);
-             } else {
-                 alert("Моля, въведете валидно местоположение!");
-             }
-         });
-
-         document.getElementById("location-input").addEventListener("keydown", (e) => {
-             if (e.key === "Enter") {
-                 document.getElementById("check-weather").click();
-             }
-         });
-
-         const locationInput = document.getElementById("location-input");
-         locationInput.addEventListener("focus", () => {
-             locationInput.style.boxShadow = "0 0 10px rgba(234, 87, 55, 0.8)";
-         });
-         locationInput.addEventListener("blur", () => {
-             locationInput.style.boxShadow = "0 0 5px rgba(53, 174, 255, 0.5)";
-         });
-
-         getLocation();
-         setInterval(() => getWeather(defaultCity), 15 * 60 * 1000);
+         // Зареждането на времето става само при отваряне на уиджета (бутон ☀️ долу вляво)
       </script>
 
       <!-- ===== ФУНКЦИИ ЗА КОНТАКТНАТА ФОРМА И ЧАТ МОДАЛА ===== -->
