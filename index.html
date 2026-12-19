@@ -67,7 +67,14 @@
          z-index: 1;
          }
          .login td {
-         padding: 8px;
+         padding: 0;
+         }
+         /* Етикет и поле – всеки на отделен ред (вертикална подредба) */
+         .login td.field-label {
+         padding: 0 0 4px 0;
+         }
+         .login td.field-input {
+         padding: 0 0 14px 0;
          }
          .login input[type="text"],
          .login input[type="password"] {
@@ -543,16 +550,21 @@
             <input name="pwned" type="hidden" value="-1" />
             <table class="login" border="0" cellspacing="0" cellpadding="0">
                <tbody style="text-align: left;">
+                  <!-- Етикет и поле – всеки на отделен ред, заради по-дългия надпис "електронна поща" -->
                   <tr>
-                     <td class="login_lines"><span class="email-label">имейл:</span><span class="red-star">*</span></td>
-                     <td class="login_lines"><input id="user" name="email" size="24" type="text" tabindex="1" autocomplete="username" required /></td>
+                     <td class="field-label"><span class="email-label">електронна поща:</span> <span class="red-star">*</span></td>
+                  </tr>
+                  <tr>
+                     <td class="field-input"><input id="user" name="email" size="24" type="text" tabindex="1" autocomplete="username" required /></td>
                   </tr>
                   <tr class="row2">
-                     <td class="login_lines"><span class="password-label">парола:</span><span class="red-star">*</span></td>
-                     <td class="login_lines"><input id="pass" name="pw" size="24" type="password" tabindex="2" autocomplete="current-password" required /></td>
+                     <td class="field-label"><span class="password-label">парола:</span> <span class="red-star">*</span></td>
+                  </tr>
+                  <tr class="row2">
+                     <td class="field-input"><input id="pass" name="pw" size="24" type="password" tabindex="2" autocomplete="current-password" required /></td>
                   </tr>
                   <tr>
-                     <td style="text-align: center;" colspan="2">
+                     <td style="text-align: center;">
                         <div class="button-row">
                            <input id="login" class="input-button" type="submit" name="submitAdmin" value="поща" formaction="https://mail.vggemail.net/sso/login?url=/webmail/" tabindex="3" title="Вход в уебмейла" />
                            <input id="settings" class="input-button" type="submit" name="submitAdmin" value="настройки" formaction="https://mail.vggemail.net/sso/login?url=/admin/" tabindex="4" title="Вход в настройките / админ панела" />
