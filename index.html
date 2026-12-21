@@ -61,7 +61,6 @@
          background-color: #fff;
          padding: 22px 20px 18px;
          border-radius: 6px;
-         /* Сянката е в цвета на сайта */
          box-shadow: 0 2px 12px rgba(234, 87, 55, 0.35),
                      0 0 22px rgba(234, 87, 55, 0.18);
          transition: box-shadow 0.35s ease-in-out;
@@ -73,19 +72,16 @@
          position: relative;
          z-index: 1;
          }
-         /* При посочване – сянката се засилва */
          .login-container:hover {
          box-shadow: 0 4px 22px rgba(234, 87, 55, 0.5),
                      0 0 44px rgba(234, 87, 55, 0.3);
          }
-         /* Обикалящата линия: псевдоелемент, който рисува само рамката
-            чрез conic-gradient + mask (вътрешността е прозрачна). */
          .login-container::before {
          content: "";
          position: absolute;
-         inset: -2px;                       /* линията да „стърчи“ малко извън формата */
+         inset: -2px;
          border-radius: 8px;
-         padding: 2px;                      /* дебелина на линията */
+         padding: 2px;
          background: conic-gradient(
              from var(--angle, 0deg),
              transparent 0deg,
@@ -95,7 +91,6 @@
              #ff8a5c 345deg,
              #ea5737 360deg
          );
-         /* Маска: показва само рамката (padding-box), вътрешността – прозрачна */
          -webkit-mask:
              linear-gradient(#000 0 0) content-box,
              linear-gradient(#000 0 0);
@@ -104,17 +99,15 @@
              linear-gradient(#000 0 0) content-box,
              linear-gradient(#000 0 0);
          mask-composite: exclude;
-         opacity: 0;                        /* скрита по подразбиране */
+         opacity: 0;
          transition: opacity 0.35s ease;
          pointer-events: none;
          z-index: 2;
          }
-         /* При посочване – линията се показва и започва да обикаля */
          .login-container:hover::before {
          opacity: 1;
          animation: border-orbit 2.4s linear infinite;
          }
-         /* Анимация на ъгъла (CSS @property – работи в Chrome/Edge/Safari 16.4+) */
          @property --angle {
          syntax: "<angle>";
          initial-value: 0deg;
@@ -123,9 +116,6 @@
          @keyframes border-orbit {
          to { --angle: 360deg; }
          }
-         /* Fallback за браузъри без @property: въртим целия псевдоелемент.
-            (Ако @property не се поддържа, conic-gradient-ът няма да се върти,
-            но линията пак ще се показва при hover.) */
          @supports not (background: conic-gradient(from var(--angle), red, blue)) {
          .login-container:hover::before {
              animation: none;
@@ -137,7 +127,6 @@
          .login td {
          padding: 0;
          }
-         /* Полетата – placeholder текст вътре в кутията */
          .login input[type="text"],
          .login input[type="password"] {
          width: 100%;
@@ -165,14 +154,13 @@
          background: #ffffff;
          outline: none;
          }
-         /* Поле за парола с око */
          .password-wrap {
          position: relative;
          width: 100%;
          }
          .password-wrap input[type="password"],
          .password-wrap input[type="text"] {
-         padding-right: 38px; /* място за окото */
+         padding-right: 38px;
          }
          /* ===== ОКО ЗА ПАРОЛАТА – МАЛКО И СВЕТЛО СИВО ===== */
          .toggle-password {
@@ -189,17 +177,17 @@
          display: flex;
          align-items: center;
          justify-content: center;
-         color: #c4c4c4;          /* светло сиво – не крещи */
-         font-size: 8px;          /* ~2 пъти по-малко от 16px */
+         color: #c4c4c4;
+         font-size: 8px;
          line-height: 1;
          opacity: 0.85;
          transition: color 0.2s ease, opacity 0.2s ease;
          }
          .toggle-password i {
-         font-size: 8px !important;  /* изрично за иконата */
+         font-size: 8px !important;
          }
          .toggle-password:hover {
-         color: #9a9a9a;          /* леко по-тъмно при hover, но пак меко */
+         color: #9a9a9a;
          opacity: 1;
          }
          .toggle-password:focus-visible {
@@ -207,7 +195,6 @@
          outline-offset: 2px;
          border-radius: 50%;
          }
-         /* Разстояние между двете полета */
          .login tr + tr td.field-input {
          padding-top: 16px;
          }
@@ -240,8 +227,6 @@
          width: 100%;
          min-width: 0;
          margin-top: 0;
-         /* По-малък хоризонтален padding – иначе на десктоп съдържанието на
-            бутоните (102px) е по-тесно от текста „настройки“ и той излиза от средата */
          padding-left: 8px;
          padding-right: 8px;
          }
@@ -279,10 +264,7 @@
          #location-input {
          font-family: "Arsenal", sans-serif;
          }
-         /* ===== МОДАЛИ (пренесени от страницата „Контакт“) ===== */
-         /* Ключово: тази страница няма глобален reset (* { box-sizing: border-box }),
-            затова го приложаваме само в модалите – иначе max-height: 92vh не включва
-            падинга и на ниски екрани модалът прелива. */
+         /* ===== МОДАЛИ ===== */
          .modal,
          .modal * {
          box-sizing: border-box;
@@ -301,7 +283,7 @@
          }
          .modal-overlay.active { display: flex; }
          .modal {
-         position: relative; /* нужно за абсолютно позиционирания X бутон */
+         position: relative;
          display: flex;
          flex-direction: column;
          background: #fff;
@@ -312,7 +294,7 @@
          box-shadow: 0 30px 60px rgba(0,0,0,0.2);
          animation: modalFade 0.3s cubic-bezier(0.22, 1, 0.36, 1);
          max-height: 92vh;
-         overflow: hidden; /* модалът не скролва → X бутонът никога не изчезва; скролва само съдържанието отвътре */
+         overflow: hidden;
          }
          @keyframes modalFade {
          from { opacity: 0; transform: scale(0.94) translateY(8px); }
@@ -324,8 +306,8 @@
          }
          .contact-modal h2 { margin-bottom: 10px; padding-right: 44px; }
          .modal h2 {
-         flex-shrink: 0; /* заглавието + X остават видими винаги */
-         margin-top: 0; /* без глобален reset h2 взима UA отместване отгоре (~19px) */
+         flex-shrink: 0;
+         margin-top: 0;
          font-size: 1.4rem;
          font-weight: 600;
          margin-bottom: 20px;
@@ -333,7 +315,7 @@
          text-align: left;
          font-family: "Arsenal", sans-serif;
          }
-         /* ===== БУТОН X (ЗАТВАРЯНЕ) ===== */
+         /* ===== БУТОН X ===== */
          .modal-close {
          position: absolute;
          top: 14px;
@@ -372,12 +354,12 @@
          outline: 2px solid #f59e0b;
          outline-offset: 2px;
          }
-         /* ===== LOADING SKELETON ЗА КОНТАКТНАТА ФОРМА ===== */
+         /* ===== LOADING SKELETON ===== */
          .iframe-wrap {
          position: relative;
          width: 100%;
          height: 430px;
-         flex: 0 1 auto; /* свива се, ако височината на екрана не стига */
+         flex: 0 1 auto;
          min-height: 0;
          border-radius: 12px;
          overflow: hidden;
@@ -422,7 +404,7 @@
          transition: opacity 0.5s ease 0.1s;
          }
          .iframe-wrap iframe.loaded { opacity: 1; }
-         /* ===== ЧАТ/КОМЕНТАРИ ЗОНА: 615px по подразбиране, свива се на ниски екрани ===== */
+         /* ===== ЧАТ/КОМЕНТАРИ ЗОНА ===== */
          .chat-body {
          width: 100%;
          flex: 0 1 615px;
@@ -475,7 +457,7 @@
          .statcounter {
          display: none;
          }
-         /* ===== УИДЖЕТ ЗА ВРЕМЕ ===== */
+         /* ===== УИДЖЕТ ЗА ВРЕМЕ (С ЧЕРВЕНО-ОРАНЖЕВА СЯНКА + ОБИКАЛЯЩА ЛИНИЯ) ===== */
          #weather-widget {
          position: fixed;
          background-color: #ffffff;
@@ -485,13 +467,45 @@
          resize: both;
          overflow: hidden;
          z-index: 100;
-         box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15),
-                     0 8px 40px rgba(0, 0, 0, 0.10);
-         transition: box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+         box-shadow: 0 4px 20px rgba(234, 87, 55, 0.35),
+                     0 8px 40px rgba(234, 87, 55, 0.18);
+         transition: box-shadow 0.35s cubic-bezier(0.4, 0, 0.2, 1);
          }
          #weather-widget:hover {
-         box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25),
-                     0 12px 50px rgba(0, 0, 0, 0.20);
+         box-shadow: 0 8px 30px rgba(234, 87, 55, 0.55),
+                     0 12px 50px rgba(234, 87, 55, 0.30);
+         }
+         #weather-widget::before {
+         content: "";
+         position: absolute;
+         inset: -2px;
+         border-radius: 14px;
+         padding: 2px;
+         background: conic-gradient(
+             from var(--angle, 0deg),
+             transparent 0deg,
+             transparent 250deg,
+             rgba(234, 87, 55, 0.0) 250deg,
+             #ea5737 320deg,
+             #ff8a5c 345deg,
+             #ea5737 360deg
+         );
+         -webkit-mask:
+             linear-gradient(#000 0 0) content-box,
+             linear-gradient(#000 0 0);
+         -webkit-mask-composite: xor;
+         mask:
+             linear-gradient(#000 0 0) content-box,
+             linear-gradient(#000 0 0);
+         mask-composite: exclude;
+         opacity: 0;
+         transition: opacity 0.35s ease;
+         pointer-events: none;
+         z-index: 2;
+         }
+         #weather-widget:hover::before {
+         opacity: 1;
+         animation: border-orbit 2.4s linear infinite;
          }
          #weather-widget #weather-content {
          text-align: center;
@@ -522,7 +536,7 @@
          font-size: 14px;
          color: #555;
          }
-         /* ===== ЗАГЛАВИЕ (ТЕКСТ ВМЕСТО КАРТИНКА) ===== */
+         /* ===== ЗАГЛАВИЕ ===== */
          .logo-container {
          margin-bottom: 30px;
          text-align: center;
@@ -628,7 +642,7 @@
       </style>
    </head>
    <body>
-      <!-- ===== ПЛАВАЩ БУТОН ЗА ВРЕМЕТО (уиджетът се зарежда чак при клик) ===== -->
+      <!-- ===== ПЛАВАЩ БУТОН ЗА ВРЕМЕТО ===== -->
       <button id="weatherToggleBtn" title="Покажи времето">☀️</button>
 
       <!-- ===== МОДАЛ ЗА КОНТАКТНА ФОРМА ===== -->
@@ -638,9 +652,6 @@
                <iconify-icon icon="lucide:x" width="18" height="18"></iconify-icon>
             </button>
             <h2>Формуляр за Контакт</h2>
-            <!-- Собствената форма (Vercel). Началната височина е 430px; при зареждане формата сама
-                 изпраща точната си височина (cfw:resize) и iframe зоната се преоразмерява –
-                 без излишно празно място отдолу. -->
             <div class="iframe-wrap">
                <div class="iframe-loader" id="contactLoader">
                   <div class="spinner"></div>
@@ -664,16 +675,13 @@
          </div>
       </div>
 
-      <!-- ЗАГЛАВИЕ - ТЕКСТ ВМЕСТО КАРТИНКА -->
+      <!-- ЗАГЛАВИЕ -->
       <div class="logo-container">
          <h1>Електронна поща</h1>
       </div>
 
       <!-- ===== ЛОГИН ФОРМА (MAILU SSO) ===== -->
       <div class="login-container">
-         <!-- Mailu SSO вход: POST към /sso/login?url=... с полета email + pw (скрит pwned).
-              Два бутона: „поща“ -> уебмейл (INBOX); „настройки“ -> /admin/.
-              Enter в полетата логва в пощата (първият бутон). -->
          <form action="https://mail.vggemail.net/sso/login?url=/webmail/" method="post">
             <input name="pwned" type="hidden" value="-1" />
             <table class="login" border="0" cellspacing="0" cellpadding="0">
@@ -712,32 +720,30 @@
 
          const weatherBtn = document.getElementById("weatherToggleBtn");
 
-         let widget = null;           // панелът се създава чак при първо отваряне
-         let weatherStarted = false;  // дали първото зареждане вече е станало
-         let weatherTimer = null;     // периодично обновяване
+         let widget = null;
+         let weatherStarted = false;
+         let weatherTimer = null;
 
          let isDragging = false;
          let dragOffsetX = 0;
          let dragOffsetY = 0;
          let touchOffsetX = 0, touchOffsetY = 0;
          let isTouchDragging = false;
-         let widgetUserMoved = false; // дали потребител вече е местил панела ръчно
+         let widgetUserMoved = false;
 
          function isWeatherVisible() {
              return widget && widget.style.display !== "none";
          }
 
          function positionWidget() {
-             // Панелът се отваря точно над самия бутон за времето (долу вляво)
              const btnRect = weatherBtn.getBoundingClientRect();
-             const gap = 8; // разстояние между панела и бутона
+             const gap = 8;
 
              widget.style.left = Math.round(btnRect.left) + "px";
              widget.style.top = "auto";
              widget.style.bottom = Math.round(window.innerHeight - btnRect.top + gap) + "px";
              widget.style.transform = "none";
 
-             // Да не излиза от горния край на екрана на по-малки монитори
              widget.style.maxHeight = Math.max(200, Math.round(btnRect.top - gap * 2)) + "px";
          }
 
@@ -758,17 +764,16 @@
              widget.style.position = "fixed";
              widget.style.zIndex = "100";
              widget.style.maxWidth = "90vw";
-             widget.style.overflowY = "auto";
-             widget.style.boxShadow = "0 4px 20px rgba(0, 0, 0, 0.15), 0 8px 40px rgba(0, 0, 0, 0.10)";
-             widget.style.transition = "box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1)";
+             /* БЕЗ overflowY: "auto" – няма скрол лента */
+             widget.style.boxShadow = "0 4px 20px rgba(234, 87, 55, 0.35), 0 8px 40px rgba(234, 87, 55, 0.18)";
+             widget.style.transition = "box-shadow 0.35s cubic-bezier(0.4, 0, 0.2, 1)";
 
-             // Hover ефект само върху сянката на уиджета
              widget.addEventListener("mouseenter", () => {
-                 widget.style.boxShadow = "0 8px 30px rgba(0, 0, 0, 0.25), 0 12px 50px rgba(0, 0, 0, 0.20)";
+                 widget.style.boxShadow = "0 8px 30px rgba(234, 87, 55, 0.55), 0 12px 50px rgba(234, 87, 55, 0.30)";
              });
 
              widget.addEventListener("mouseleave", () => {
-                 widget.style.boxShadow = "0 4px 20px rgba(0, 0, 0, 0.15), 0 8px 40px rgba(0, 0, 0, 0.10)";
+                 widget.style.boxShadow = "0 4px 20px rgba(234, 87, 55, 0.35), 0 8px 40px rgba(234, 87, 55, 0.18)";
              });
 
              widget.innerHTML = `
@@ -785,10 +790,8 @@
 
              document.body.appendChild(widget);
 
-             // Първоначално позициониране – над бутона за времето
              positionWidget();
 
-             // ✕ скрива панела (не го изтрива – после се отваря отново с ☀️)
              widget.querySelector("#close-widget").addEventListener("click", hideWeather);
 
              widget.querySelector("#check-weather").addEventListener("click", () => {
@@ -814,7 +817,6 @@
                  locationInput.style.boxShadow = "0 0 5px rgba(234, 87, 55, 0.45)";
              });
 
-             // ===== Влачене с мишка =====
              widget.addEventListener("mousedown", (e) => {
                  if (e.target.closest("button") || e.target.tagName === "INPUT") return;
                  isDragging = true;
@@ -824,7 +826,7 @@
                  dragOffsetY = e.clientY - rect.top;
                  widget.style.cursor = "grabbing";
                  widget.style.transform = "none";
-                 widget.style.bottom = "auto"; // махаме котвата, за да не се разтегли панелът при местене
+                 widget.style.bottom = "auto";
                  e.preventDefault();
              });
 
@@ -841,7 +843,6 @@
                  }
              });
 
-             // ===== Влачене на докосване =====
              widget.addEventListener("touchstart", (e) => {
                  if (e.target.closest("button") || e.target.tagName === "INPUT") return;
                  const touch = e.touches[0];
@@ -878,11 +879,10 @@
          function showWeather() {
              if (!widget) createWeatherWidget();
              widget.style.display = "block";
-             if (!widgetUserMoved) positionWidget(); // отваря се над бутона, ако не е местен ръчно
+             if (!widgetUserMoved) positionWidget();
              weatherBtn.classList.add("active");
              weatherBtn.title = "Скрий времето";
 
-             // Първо зареждане – чак сега пита за локация и пуска обновяването
              if (!weatherStarted) {
                  weatherStarted = true;
                  getLocation();
@@ -898,7 +898,6 @@
              weatherBtn.title = "Покажи времето";
          }
 
-         // ☀️ бутонът: отваря / затваря панела
          weatherBtn.addEventListener("click", () => {
              if (isWeatherVisible()) {
                  hideWeather();
@@ -907,7 +906,6 @@
              }
          });
 
-         // ESC скрива панела
          document.addEventListener("keydown", (e) => {
              if (e.key === "Escape" && isWeatherVisible()) {
                  hideWeather();
@@ -979,19 +977,15 @@
                  getWeather(defaultCity);
              }
          }
-
-         // Зареждането на времето става само при отваряне на уиджета (бутон ☀️ долу вляво)
       </script>
 
       <!-- ===== ФУНКЦИИ ЗА КОНТАКТНАТА ФОРМА И ЧАТ МОДАЛА ===== -->
       <script type="text/javascript">
-         // Контактна форма (собствената форма, хоствана на Vercel)
          function openContactModal() {
              const modal = document.getElementById('contactModal');
              const iframe = document.getElementById('contactIframe');
              const loader = document.getElementById('contactLoader');
 
-             // Скелетът се показва всеки път, докато формата се зареди наново
              loader.classList.remove('hidden');
              iframe.classList.remove('loaded');
 
@@ -1013,12 +1007,10 @@
              document.body.style.overflow = '';
              const iframe = document.getElementById('contactIframe');
              iframe.src = 'about:blank';
-             // Връщаме началната височина, за да не остане празно място при следващо отваряне
              const wrap = document.querySelector('#contactModal .iframe-wrap');
              if (wrap) wrap.style.height = '';
          }
 
-         // Формата съобщава затваряне и точната си височина (без излишен скрол и празно място отдолу)
          window.addEventListener('message', function(e) {
              if (!e.data || typeof e.data.type !== 'string') return;
              if (e.data.type === 'cfw:close') closeContactModal();
@@ -1028,7 +1020,6 @@
              }
          });
 
-         // Чат модал
          function openChatModal() {
              const modal = document.getElementById('chatModal');
              const iframe = document.getElementById('chatIframe');
@@ -1044,7 +1035,6 @@
              document.getElementById('chatIframe').src = 'about:blank';
          }
 
-         // Затваряне при клик върху overlay
          document.addEventListener('DOMContentLoaded', function() {
              const contactModal = document.getElementById('contactModal');
              const chatModal = document.getElementById('chatModal');
@@ -1060,7 +1050,6 @@
                  });
              }
 
-             // Око за паролата
              const togglePassword = document.getElementById('togglePassword');
              const passwordInput = document.getElementById('pass');
              const toggleIcon = document.getElementById('togglePasswordIcon');
@@ -1079,7 +1068,6 @@
              }
          });
 
-         // Затваряне с ESC
          document.addEventListener('keydown', function(e) {
              if (e.key === 'Escape') {
                  closeContactModal();
