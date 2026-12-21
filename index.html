@@ -56,11 +56,15 @@
          .logo-container {
          margin-bottom: 30px;
          }
+         /* ===== ФОРМА С ЧЕРВЕНО-ОРАНЖЕВА СЯНКА И ОБИКАЛЯЩА ЛИНИЯ ===== */
          .login-container {
          background-color: #fff;
          padding: 22px 20px 18px;
          border-radius: 6px;
-         box-shadow: 0 2px 12px rgba(0, 0, 0, 0.2);
+         /* Сянката е в цвета на сайта */
+         box-shadow: 0 2px 12px rgba(234, 87, 55, 0.35),
+                     0 0 22px rgba(234, 87, 55, 0.18);
+         transition: box-shadow 0.35s ease-in-out;
          width: 270px;
          max-width: 92vw;
          display: flex;
@@ -68,6 +72,64 @@
          align-items: center;
          position: relative;
          z-index: 1;
+         }
+         /* При посочване – сянката се засилва */
+         .login-container:hover {
+         box-shadow: 0 4px 22px rgba(234, 87, 55, 0.5),
+                     0 0 44px rgba(234, 87, 55, 0.3);
+         }
+         /* Обикалящата линия: псевдоелемент, който рисува само рамката
+            чрез conic-gradient + mask (вътрешността е прозрачна). */
+         .login-container::before {
+         content: "";
+         position: absolute;
+         inset: -2px;                       /* линията да „стърчи“ малко извън формата */
+         border-radius: 8px;
+         padding: 2px;                      /* дебелина на линията */
+         background: conic-gradient(
+             from var(--angle, 0deg),
+             transparent 0deg,
+             transparent 250deg,
+             rgba(234, 87, 55, 0.0) 250deg,
+             #ea5737 320deg,
+             #ff8a5c 345deg,
+             #ea5737 360deg
+         );
+         /* Маска: показва само рамката (padding-box), вътрешността – прозрачна */
+         -webkit-mask:
+             linear-gradient(#000 0 0) content-box,
+             linear-gradient(#000 0 0);
+         -webkit-mask-composite: xor;
+         mask:
+             linear-gradient(#000 0 0) content-box,
+             linear-gradient(#000 0 0);
+         mask-composite: exclude;
+         opacity: 0;                        /* скрита по подразбиране */
+         transition: opacity 0.35s ease;
+         pointer-events: none;
+         z-index: 2;
+         }
+         /* При посочване – линията се показва и започва да обикаля */
+         .login-container:hover::before {
+         opacity: 1;
+         animation: border-orbit 2.4s linear infinite;
+         }
+         /* Анимация на ъгъла (CSS @property – работи в Chrome/Edge/Safari 16.4+) */
+         @property --angle {
+         syntax: "<angle>";
+         initial-value: 0deg;
+         inherits: false;
+         }
+         @keyframes border-orbit {
+         to { --angle: 360deg; }
+         }
+         /* Fallback за браузъри без @property: въртим целия псевдоелемент.
+            (Ако @property не се поддържа, conic-gradient-ът няма да се върти,
+            но линията пак ще се показва при hover.) */
+         @supports not (background: conic-gradient(from var(--angle), red, blue)) {
+         .login-container:hover::before {
+             animation: none;
+         }
          }
          .login {
          width: 100%;
@@ -172,7 +234,7 @@
          display: flex;
          gap: 8px;
          width: 100%;
-         margin-top: 10px;
+         margin-top: 22px;
          }
          .button-row .input-button {
          width: 100%;
