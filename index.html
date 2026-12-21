@@ -112,6 +112,7 @@
          .password-wrap input[type="text"] {
          padding-right: 38px; /* място за окото */
          }
+         /* ===== ОКО ЗА ПАРОЛАТА – МАЛКО И СВЕТЛО СИВО ===== */
          .toggle-password {
          position: absolute;
          right: 8px;
@@ -126,12 +127,18 @@
          display: flex;
          align-items: center;
          justify-content: center;
-         color: #424242; /* цвят на текста */
-         font-size: 16px;
+         color: #c4c4c4;          /* светло сиво – не крещи */
+         font-size: 8px;          /* ~2 пъти по-малко от 16px */
          line-height: 1;
+         opacity: 0.85;
+         transition: color 0.2s ease, opacity 0.2s ease;
+         }
+         .toggle-password i {
+         font-size: 8px !important;  /* изрично за иконата */
          }
          .toggle-password:hover {
-         color: #000000;
+         color: #9a9a9a;          /* леко по-тъмно при hover, но пак меко */
+         opacity: 1;
          }
          .toggle-password:focus-visible {
          outline: 2px solid #ea5737;
