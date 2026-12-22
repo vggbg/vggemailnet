@@ -56,7 +56,7 @@
          .logo-container {
          margin-bottom: 30px;
          }
-         /* ===== ФОРМА С ЧЕРВЕНО-ОРАНЖЕВА СЯНКА И ОБИКАЛЯЩА ЛИНИЯ ===== */
+         /* ===== ЛОГИН ФОРМА СЪС ЗАПАЗЕНА СЯНКА И ДВИЖЕЩА СЕ РАМКА ===== */
          .login-container {
          background-color: #fff;
          padding: 22px 20px 18px;
@@ -136,11 +136,11 @@
          box-sizing: border-box;
          font-size: 13px;
          font-family: "Arsenal", sans-serif;
-         transition: border-color 0.3s, box-shadow 0.3s;
+         transition: border-color 0.2s ease, background-color 0.2s ease;
          outline: none;
-         background: rgba(250, 250, 250, 0.9);
+         background: #ffffff;
          color: #424242;
-         box-shadow: 0 0 5px rgba(234, 87, 55, 0.45);
+         box-shadow: none;
          }
          .login input[type="text"]::placeholder,
          .login input[type="password"]::placeholder {
@@ -150,9 +150,10 @@
          .login input[type="text"]:focus,
          .login input[type="password"]:focus {
          border-color: #ea5737;
-         box-shadow: 0 0 0 3px rgba(234, 87, 55, 0.2), 0 0 15px rgba(234, 87, 55, 0.3);
+         box-shadow: none;
          background: #ffffff;
-         outline: none;
+         outline: 2px solid rgba(234, 87, 55, 0.16);
+         outline-offset: 1px;
          }
          .password-wrap {
          position: relative;
