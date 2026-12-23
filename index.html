@@ -150,10 +150,31 @@
          .login input[type="text"]:focus,
          .login input[type="password"]:focus {
          border-color: #ea5737;
-         box-shadow: none;
          background: #ffffff;
-         outline: 2px solid rgba(234, 87, 55, 0.16);
-         outline-offset: 1px;
+         outline: none;
+         /* ВАРИАНТ А: само оранжева рамка – без отделна линия и без светлина,
+            за да не се смесва червено-оранжевото с другите ръбове */
+         box-shadow: none;
+         }
+         /* ===== ПОЛЕ ЗА ГРАД В УИДЖЕТА – СЪЩИЯТ ЕФЕКТ КАТО ЛОГИН ПОЛЕТАТА (ВАРИАНТ А) ===== */
+         #weather-widget #location-input {
+         width: 90%;
+         padding: 8px;
+         margin-top: 10px;
+         border: 2px solid #e0e0e0;
+         border-radius: 6px;
+         font-family: "Arsenal", sans-serif;
+         font-size: 13px;
+         background: #ffffff;
+         color: #424242;
+         outline: none;
+         transition: border-color 0.2s ease, background-color 0.2s ease;
+         }
+         #weather-widget #location-input:focus {
+         border-color: #ea5737;
+         background: #ffffff;
+         outline: none;
+         box-shadow: none;
          }
          .password-wrap {
          position: relative;
@@ -563,6 +584,9 @@
          .login .password-wrap input {
          padding-right: 40px;
          }
+         #weather-widget #location-input {
+         font-size: 16px;
+         }
          .input-button {
          padding: 12px 20px;
          font-size: 13px;
@@ -777,7 +801,7 @@
                      <p id="temperature" style="margin: 5px 0; color: #555;"></p>
                      <div id="weather-animation" style="font-size: 50px; width: 150px; height: auto; margin: 10px auto;"></div>
                      <p id="feels-like" style="margin: 5px 0; color: #555;"></p>
-                     <input id="location-input" type="text" placeholder="Въведи град" style="width: 90%; padding: 8px; margin-top: 10px; border: 1px solid #ccc; border-radius: 5px; font-family: 'Arsenal', sans-serif;">
+                     <input id="location-input" type="text" placeholder="Въведи град">
                      <button id="check-weather" style="margin-top: 10px; padding: 10px; border: none; border-radius: 5px; background-color: #ea5737; color: white; cursor: pointer; font-family: 'Arsenal', sans-serif; width: 100%;">Провери времето</button>
                  </div>
              `;
@@ -801,14 +825,6 @@
                  if (e.key === "Enter") {
                      widget.querySelector("#check-weather").click();
                  }
-             });
-
-             const locationInput = widget.querySelector("#location-input");
-             locationInput.addEventListener("focus", () => {
-                 locationInput.style.boxShadow = "0 0 10px rgba(234, 87, 55, 0.8)";
-             });
-             locationInput.addEventListener("blur", () => {
-                 locationInput.style.boxShadow = "0 0 5px rgba(234, 87, 55, 0.45)";
              });
 
              widget.addEventListener("mousedown", (e) => {
