@@ -605,6 +605,65 @@
 
 <!-- ===== 3CX БУТОН ===== -->
 <call-us-selector phonesystem-url="https://1246.3cx.cloud" party="LiveChat826231"></call-us-selector>
+<script>
+(() => {
+  const translations = {
+    "Chat with us": "Съобщение",
+    "Call Us": "Обаждане"
+  };
+
+  const host = document.querySelector("call-us-selector");
+  if (!host) return;
+
+  let callRoot = null;
+  let callObserver = null;
+
+  function translate() {
+    if (!callRoot) return;
+
+    callRoot.querySelectorAll(".action_option").forEach(el => {
+      const original = el.dataset.originalText || el.textContent.trim();
+      const translated = translations[original];
+      if (!translated) return;
+
+      const textNode = [...el.childNodes].find(node =>
+        node.nodeType === Node.TEXT_NODE && node.nodeValue.trim()
+      );
+      if (!textNode || textNode.nodeValue.trim() === translated) return;
+
+      el.dataset.originalText = original;
+      textNode.nodeValue = "\n  " + translated;
+    });
+  }
+
+  function connect() {
+    const root = host.shadowRoot;
+    const callus = root?.querySelector("call-us");
+    const nextRoot = callus?.shadowRoot;
+
+    if (!nextRoot || nextRoot === callRoot) return;
+
+    callObserver?.disconnect();
+    callRoot = nextRoot;
+
+    // Следим за структурата, но не и за текстовите промени от самия превод.
+    callObserver = new MutationObserver(translate);
+    callObserver.observe(callRoot, {
+      childList: true,
+      subtree: true
+    });
+
+    translate();
+  }
+
+  const timer = setInterval(() => {
+    connect();
+    if (callRoot) clearInterval(timer);
+  }, 250);
+
+  setTimeout(() => clearInterval(timer), 15000);
+})();
+</script>
 <script defer src="https://downloads-global.3cx.com/downloads/livechatandtalk/v1/callus.js" id="tcx-callus-js" charset="utf-8"></script>
 
 </body>
