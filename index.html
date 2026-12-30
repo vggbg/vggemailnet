@@ -530,8 +530,8 @@
          }
          #weather-widget #close-widget {
          position: absolute;
-         top: 5px;
-         right: 5px;
+         top: 0;
+         right: 0;
          border: none;
          background-color: transparent;
          cursor: pointer;
@@ -798,7 +798,7 @@
 
              widget.innerHTML = `
                  <div id="weather-content" style="text-align: center; position: relative;">
-                     <button id="close-widget" style="position: absolute; top: 5px; right: 5px; border: none; background-color: transparent; cursor: pointer; font-size: 18px;">&#10005;</button>
+                     <button id="close-widget" style="position: absolute; top: 0; right: 0; border: none; background-color: transparent; cursor: pointer; font-size: 18px;">&#10005;</button>
                      <h3 id="city" style="margin: 5px 0; color: #333;">Зареждане...</h3>
                      <p id="temperature" style="margin: 5px 0; color: #555;"></p>
                      <div id="weather-animation" style="font-size: 50px; width: 150px; height: auto; margin: 10px auto;"></div>
